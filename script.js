@@ -3,7 +3,7 @@
    ========================================================================= */
 const KEY_RECORDS = 'bitacora_pedidos_records_v1';
 const KEY_PREFS   = 'bitacora_pedidos_prefs_v1';
-const DEFAULT_BOSS_PHONE = '573194089272';
+const DEFAULT_BOSS_PHONE = '';
 const DAYS_ES     = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MONTHS_ES   = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
