@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Resumen de Gestión</title>
+
+    <!-- PWA móvil -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Resumen de Gestión">
+    <meta name="theme-color" content="#F8F6F1">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F8F6F1' stroke='%23E2DDD4' stroke-width='3'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='%232F5D46' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F8F6F1'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='%232F5D46' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+
+    <!-- Tipografía Editorial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="editorial-header">
+            <div class="row-between-start">
+                <div>
+                    <p class="kicker">Resumen de Gestión</p>
+                    <h1 id="editorial-date" class="editorial-date"></h1>
+                </div>
+                <button type="button" class="icon-btn" onclick="toggleSettingsPanel()" aria-label="Ajustes">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Ajustes (WhatsApp directo) -->
+            <div id="settings-panel" class="settings-panel hidden">
+                <div class="row-between">
+                    <label for="boss-phone-input" class="label-sm">WhatsApp directo del destinatario (opcional)</label>
+                    <button type="button" class="link-muted" onclick="toggleSettingsPanel()">Cerrar</button>
+                </div>
+                <input type="tel" id="boss-phone-input" class="field" inputmode="numeric" placeholder="Ej. 584121234567" oninput="savePreferences()">
+                <p class="hint">Incluye el código de país sin signos (ej. 58 para Venezuela, 57 para Colombia). Si lo dejas vacío, WhatsApp te permitirá elegir el contacto al enviar.</p>
+            </div>
+
+            <!-- Pestañas -->
+            <nav class="tabs">
+                <button type="button" id="tab-btn-registro" class="tab active" onclick="switchView('registro')">Registro</button>
+                <button type="button" id="tab-btn-reporte" class="tab" onclick="switchView('reporte')">Reporte (<span id="nav-count">0</span>)</button>
+            </nav>
+        </header>
+
+        <!-- VISTA 1: REGISTRO -->
+        <main id="view-registro" class="stack-lg">
+            <section class="stack-sm">
+                <div class="row-between">
+                    <label for="client-name" class="section-label">Cliente</label>
+                    <div class="row-gap-md">
+                        <span id="editing-tag" class="tag-terra hidden">Editando registro</span>
+                        <button type="button" class="link-action" onclick="openBatchDrawer()">+ Pegar lista</button>
+                    </div>
+                </div>
+
+                <div id="queue-strip" class="queue-strip hidden">
+                    <span id="queue-label" class="fw-500">En cola: 0</span>
+                    <div class="row-gap-md">
+                        <button type="button" class="link-ink" onclick="advanceQueue(true)">Saltar</button>
+                        <button type="button" class="text-muted" onclick="clearQueue()">Cerrar</button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-wrap">
+                        <input type="text" id="client-name" class="field field--lg" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Nombre y apellido..." onblur="normalizeInputField()">
+                        <button type="button" class="clear-btn" onclick="clearClientInput()" aria-label="Borrar texto">✕</button>
+                    </div>
+                    <button type="button" class="btn" onclick="pasteFromClipboard()">Pegar</button>
+                </div>
+            </section>
+
+            <!-- Resultados de gestión -->
+            <section class="stack-sm">
+                <p class="section-label">Resultado de gestión</p>
+
+                <button type="button" class="action-btn t-olive" onclick="recordCall('confirmado')">
+                    <span class="row-gap-md"><span class="dot"></span><span class="action-title">Confirmado</span></span>
+                    <span class="action-meta">Entrega</span>
+                </button>
+
+                <div class="action-card t-terra">
+                    <button type="button" class="action-btn" onclick="toggleDrawer('drawer-oficina')">
+                        <span class="row-gap-md"><span class="dot"></span><span class="action-title">Retiro en oficina</span></span>
+                        <span id="oficina-toggle-label" class="action-meta">Elegir día</span>
+                    </button>
+                    <div id="drawer-oficina" class="drawer hidden">
+                        <div id="office-dates-grid" class="dates-grid"></div>
+                        <label class="custom-date">
+                            <span>Otra fecha del calendario</span>
+                            <span class="text-muted">Seleccionar</span>
+                            <input type="date" id="custom-office-date" onchange="handleCustomOfficeDate(this)">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="action-card t-ochre">
+                    <button type="button" class="action-btn" onclick="toggleDrawer('drawer-novedad')">
+                        <span class="row-gap-md"><span class="dot"></span><span class="action-title">Novedad</span></span>
+                        <span class="action-meta">Incidencia</span>
+                    </button>
+                    <div id="drawer-novedad" class="drawer hidden">
+                        <input type="text" id="novedad-note-input" class="field" placeholder="Nota opcional (ej. cambio de dirección)...">
+                        <button type="button" class="btn btn--sm btn--ochre" onclick="submitNovedad()">Guardar novedad</button>
+                    </div>
+                </div>
+
+                <button type="button" class="action-btn action-btn--neutral t-stone" onclick="recordCall('no_contesta')">
+                    <span class="row-gap-md"><span class="dot"></span><span class="action-title">No contesta</span></span>
+                    <span class="action-meta">Seguimiento</span>
+                </button>
+            </section>
+
+            <!-- Actividad del día -->
+            <section class="activity">
+                <div class="activity-head">
+                    <h2 class="section-label">Actividad de hoy</h2>
+                    <span id="daily-total-label" class="text-xs text-muted">0 registros</span>
+                </div>
+                <div id="records-list" class="records-list"></div>
+            </section>
+        </main>
+
+        <!-- VISTA 2: REPORTE -->
+        <section id="view-reporte" class="stack-md hidden">
+            <div class="pref-card">
+                <div>
+                    <p class="text-sm fw-500">Incluir quienes no contestaron</p>
+                    <p class="text-xs text-muted">Muestra la línea de llamadas sin respuesta</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-no-answer" class="sr-only" onchange="savePreferences(); renderReport();">
+                    <span class="switch-track"></span>
+                </label>
+            </div>
+
+            <div class="report-box">
+                <pre id="report-output" class="report-output"></pre>
+            </div>
+
+            <div class="grid-2">
+                <button type="button" class="btn" onclick="copyReport()">Copiar reporte</button>
+                <button type="button" class="btn btn--olive" onclick="sendViaWhatsApp()">Enviar por WhatsApp</button>
+            </div>
+
+            <div class="footer-clear">
+                <span class="text-xs text-muted">Al finalizar la jornada</span>
+                <div id="clear-day-controls">
+                    <button type="button" class="link-terra" onclick="askClearConfirmation()">Limpiar día</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal lista múltiple -->
+    <div id="batch-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="row-between">
+                <h3 class="modal-title">Pegar lista de clientes</h3>
+                <button type="button" class="text-sm text-muted" onclick="closeBatchDrawer()">Cerrar</button>
+            </div>
+            <p class="hint">Pega los nombres (uno por línea). Se irán cargando automáticamente uno tras otro conforme registres cada llamada.</p>
+            <textarea id="batch-textarea" class="field field--area" rows="6" placeholder="Marisol Abreu&#10;Sharli Arocha&#10;Mario Viloria"></textarea>
+            <div class="grid-2">
+                <button type="button" class="btn btn--sm" onclick="closeBatchDrawer()">Cancelar</button>
+                <button type="button" class="btn btn--sm btn--ink" onclick="loadBatchNames()">Cargar nombres</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast con Deshacer -->
+    <div id="toast-bar" class="toast-bar toast-bar--off">
+        <div class="toast-inner">
+            <p id="toast-message" class="toast-msg">Guardado · Nota CRM copiada</p>
+            <button type="button" id="toast-undo" class="toast-undo hidden" onclick="undoLast()">Deshacer</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
